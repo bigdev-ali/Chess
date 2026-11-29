@@ -1,5 +1,6 @@
 #include<iostream>
 #include<cstdlib>
+#include<string>
 using namespace std;
 enum class Piece{King,Queen,Knight,Rook,Pawn,Bishop,Empty};
 enum class Color{White,Black,None};
@@ -236,35 +237,30 @@ bool IsMoveValid(Move m){
             return false;
         }
 }
+bool ParseSquare(string s, int &row, int &col){
+    if(s.length()!=2|| s[0]<'a' || s[0]>'h' || s[1]<'1' || s[1]>'8'){
+        return false;
+    }
+    col=int(s[0]-'a');
+    row=int('8'-s[1]);
+    return true;
+
+}
 void Test(Move m, const char* label){
     cout << label << ": " << (IsMoveValid(m) ? "valid" : "invalid") << endl;
 }
 int main(){
-    Setupboard();
+    string a, b;
+    cout << "Enter two squares (like e2 e4): ";
+    cin >> a >> b;
 
-    // fromRow, fromCol, ToRow, ToCol
-    Test({6,4,5,4}, "White pawn one step (expect valid)");
-    Test({6,4,4,4}, "White pawn two steps (expect valid)");
-    Test({6,4,3,4}, "White pawn three steps (expect invalid)");
-    Test({6,4,5,5}, "White pawn diagonal onto empty square (expect invalid)");
-    Test({1,3,3,3}, "Black pawn two steps (expect valid)");
-
-    // black knight in front of the e-pawn, black knight behind it diagonally,
-    // white knight in front of the black d-pawn, white a-pawn off its start row
-    MakeMove({0,1,5,4});
-    MakeMove({0,6,7,5});
-    MakeMove({7,1,2,3});
-    MakeMove({6,0,4,0});
-    PrintBoard();
-
-    Test({6,4,5,4}, "White pawn blocked one step (expect invalid)");
-    Test({6,4,4,4}, "White pawn double step blocked in the middle (expect invalid)");
-    Test({6,3,5,4}, "White pawn captures diagonally forward (expect valid)");
-    Test({6,4,7,5}, "White pawn captures backward (expect invalid)");
-    Test({1,4,2,3}, "Black pawn captures diagonally forward (expect valid)");
-    Test({1,3,2,3}, "Black pawn blocked one step (expect invalid)");
-    Test({1,3,3,3}, "Black pawn double step blocked in the middle (expect invalid)");
-    Test({4,0,2,0}, "Pawn double step off its start row (expect invalid)");
-
+    int r1, c1, r2, c2;
+    if(ParseSquare(a, r1, c1) && ParseSquare(b, r2, c2)){
+        cout << a << " -> " << r1 << "," << c1 << endl;
+        cout << b << " -> " << r2 << "," << c2 << endl;
+    }
+    else{
+        cout << "Bad input" << endl;
+    }
     return 0;
 }
