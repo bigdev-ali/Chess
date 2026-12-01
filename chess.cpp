@@ -246,21 +246,70 @@ bool ParseSquare(string s, int &row, int &col){
     return true;
 
 }
+bool ColorTurnPiece(Move m,Color turn){
+    return board[m.fromRow][m.fromCol].color==turn;
+}
+Color SwapColorMove(Color c){
+    if (c==Color::Black){
+        return Color::White;
+    }
+    else{
+        return Color::Black;
+    }
+}
+bool TryMove(Move m,Color &turn){
+    if(!ColorTurnPiece(m,turn)){
+        cout<<"It's not your piece"<<endl;
+        return false;
+    }
+    if(IsMoveValid(m)){
+        MakeMove(m);
+        turn=SwapColorMove(turn);
+        return true;
+    }
+    else{
+        cout<<"Move is invalid"<<endl;
+    }
+    return false;
+    }
 void Test(Move m, const char* label){
     cout << label << ": " << (IsMoveValid(m) ? "valid" : "invalid") << endl;
 }
+void ShowTurn(Color turn){
+    cout << "Turn: " << (turn == Color::White ? "white" : "black") << endl << endl;
+}
 int main(){
-    string a, b;
-    cout << "Enter two squares (like e2 e4): ";
-    cin >> a >> b;
+    Setupboard();
+    Color turn = Color::White;
 
-    int r1, c1, r2, c2;
-    if(ParseSquare(a, r1, c1) && ParseSquare(b, r2, c2)){
-        cout << a << " -> " << r1 << "," << c1 << endl;
-        cout << b << " -> " << r2 << "," << c2 << endl;
-    }
-    else{
-        cout << "Bad input" << endl;
-    }
+    cout << "1) black pawn on white's turn (expect rejected, turn stays white)" << endl;
+    TryMove({1,4,3,4}, turn);
+    ShowTurn(turn);
+
+    cout << "2) empty square (expect rejected, turn stays white)" << endl;
+    TryMove({4,4,3,4}, turn);
+    ShowTurn(turn);
+
+    cout << "3) white e-pawn two steps (expect accepted, turn becomes black)" << endl;
+    TryMove({6,4,4,4}, turn);
+    ShowTurn(turn);
+
+    cout << "4) white pawn on black's turn (expect rejected, turn stays black)" << endl;
+    TryMove({6,3,4,3}, turn);
+    ShowTurn(turn);
+
+    cout << "5) black e-pawn two steps (expect accepted, turn becomes white)" << endl;
+    TryMove({1,4,3,4}, turn);
+    ShowTurn(turn);
+
+    cout << "6) white knight g1 to f3 (expect accepted, turn becomes black)" << endl;
+    TryMove({7,6,5,5}, turn);
+    ShowTurn(turn);
+
+    cout << "7) black rook through its own pawn (expect rejected, turn stays black)" << endl;
+    TryMove({0,0,4,0}, turn);
+    ShowTurn(turn);
+
+    PrintBoard();
     return 0;
 }
