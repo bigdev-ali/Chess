@@ -280,36 +280,27 @@ void ShowTurn(Color turn){
 }
 int main(){
     Setupboard();
-    Color turn = Color::White;
-
-    cout << "1) black pawn on white's turn (expect rejected, turn stays white)" << endl;
-    TryMove({1,4,3,4}, turn);
-    ShowTurn(turn);
-
-    cout << "2) empty square (expect rejected, turn stays white)" << endl;
-    TryMove({4,4,3,4}, turn);
-    ShowTurn(turn);
-
-    cout << "3) white e-pawn two steps (expect accepted, turn becomes black)" << endl;
-    TryMove({6,4,4,4}, turn);
-    ShowTurn(turn);
-
-    cout << "4) white pawn on black's turn (expect rejected, turn stays black)" << endl;
-    TryMove({6,3,4,3}, turn);
-    ShowTurn(turn);
-
-    cout << "5) black e-pawn two steps (expect accepted, turn becomes white)" << endl;
-    TryMove({1,4,3,4}, turn);
-    ShowTurn(turn);
-
-    cout << "6) white knight g1 to f3 (expect accepted, turn becomes black)" << endl;
-    TryMove({7,6,5,5}, turn);
-    ShowTurn(turn);
-
-    cout << "7) black rook through its own pawn (expect rejected, turn stays black)" << endl;
-    TryMove({0,0,4,0}, turn);
-    ShowTurn(turn);
-
+    Color Turn=Color::White;
+    while(true){
     PrintBoard();
-    return 0;
+    ShowTurn(Turn);
+    string move1,move2;
+    cin>>move1;
+    if(move1=="exit"){
+        cout<<"Exiting the game"<<endl;
+        break;
+    }
+    cin>>move2;
+    if(move2=="exit"){
+        cout<<"Exiting the game"<<endl;
+        break;
+    }
+    int fromRow, fromCol, toRow, toCol;
+    if(!ParseSquare(move1, fromRow, fromCol) || !ParseSquare(move2, toRow, toCol)){
+        cout<<"Invalid square"<<endl;
+        continue;
+    }
+    Move m{fromRow, fromCol, toRow, toCol};
+    TryMove(m, Turn);
+}
 }
