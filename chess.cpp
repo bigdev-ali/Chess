@@ -257,6 +257,18 @@ Color SwapColorMove(Color c){
         return Color::Black;
     }
 }
+bool FindKing(Color c,int &row , int &col){
+    for(int i=0;i<8;i++){
+        for(int j=0;j<8;j++){
+             if(board[i][j].piece==Piece::King && board[i][j].color==c){
+                row=i;
+                col=j;
+                return true;
+    }
+        }
+    }
+    return false;
+}
 bool TryMove(Move m,Color &turn){
     if(!ColorTurnPiece(m,turn)){
         cout<<"It's not your piece"<<endl;
@@ -281,6 +293,11 @@ void ShowTurn(Color turn){
 int main(){
     Setupboard();
     Color Turn=Color::White;
+    int r,c;
+    FindKing(Color::White, r, c);
+    cout<<r<<" "<<c<<endl;
+    FindKing(Color::Black, r, c);
+    cout<<r<<" "<<c<<endl;
     while(true){
     PrintBoard();
     ShowTurn(Turn);
