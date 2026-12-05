@@ -143,19 +143,15 @@ bool IsMoveValid(Move m){
     bool check=Boundary(m.ToRow,m.ToCol);
     bool valid=Boundary(m.fromRow,m.fromCol);
     if(check==false || valid==false){
-        cout<<"Invalid move combination"<<endl;
         return false;
     }
     if(board[m.fromRow][m.fromCol].piece==Piece::Empty){
-        cout<<"There is no piece in this position"<<endl;
         return false;
     }
      if(m.fromRow==m.ToRow && m.fromCol==m.ToCol){
-        cout<<"This move does nothing"<<endl;
         return false;
     }
     if(board[m.fromRow][m.fromCol].color==board[m.ToRow][m.ToCol].color){
-        cout<<"You can't capture a piece with the same color"<<endl;
        return false;
     }
         switch(board[m.fromRow][m.fromCol].piece){
@@ -284,6 +280,21 @@ bool TryMove(Move m,Color &turn){
     }
     return false;
     }
+bool IsSquareAttacked(int row, int col, Color byColor){
+    for(int i=0;i<8;i++){
+        for(int j=0;j<8;j++){
+            if(board[i][j].color!=byColor){
+                continue;
+            }
+            Move attack{i,j,row,col};
+            if(IsMoveValid(attack)==true){
+                return true;
+            }
+        }
+        
+    }
+    return false;
+}
 void Test(Move m, const char* label){
     cout << label << ": " << (IsMoveValid(m) ? "valid" : "invalid") << endl;
 }
@@ -291,33 +302,13 @@ void ShowTurn(Color turn){
     cout << "Turn: " << (turn == Color::White ? "white" : "black") << endl << endl;
 }
 int main(){
-    Setupboard();
-    Color Turn=Color::White;
-    int r,c;
-    FindKing(Color::White, r, c);
-    cout<<r<<" "<<c<<endl;
-    FindKing(Color::Black, r, c);
-    cout<<r<<" "<<c<<endl;
-    while(true){
-    PrintBoard();
-    ShowTurn(Turn);
-    string move1,move2;
-    cin>>move1;
-    if(move1=="exit"){
-        cout<<"Exiting the game"<<endl;
-        break;
-    }
-    cin>>move2;
-    if(move2=="exit"){
-        cout<<"Exiting the game"<<endl;
-        break;
-    }
-    int fromRow, fromCol, toRow, toCol;
-    if(!ParseSquare(move1, fromRow, fromCol) || !ParseSquare(move2, toRow, toCol)){
-        cout<<"Invalid square"<<endl;
-        continue;
-    }
-    Move m{fromRow, fromCol, toRow, toCol};
-    TryMove(m, Turn);
-}
+Setupboard();
+cout << IsSquareAttacked(7,4,Color::Black) << endl;  // expect 0 nobody attacks the king yet
+
+MakeMove({6,4,4,0});   // white pawn out of the way
+MakeMove({0,0,3,4});   // black rook onto the file
+cout << IsSquareAttacked(7,4,Color::Black) << endl;  // expect 1 rook sees the king
+
+MakeMove({6,3,5,4});   // white pawn steps into the file as a blocker
+cout << IsSquareAttacked(7,4,Color::Black) << endl;  // expect 0 path blocked
 }
