@@ -295,6 +295,13 @@ bool IsSquareAttacked(int row, int col, Color byColor){
     }
     return false;
 }
+bool IsKingInCheck(Color c){
+    int kingrow,kingcol;
+    if(FindKing(c,kingrow,kingcol)==false){
+        return false;
+    }
+    return IsSquareAttacked(kingrow,kingcol,SwapColorMove(c));
+}
 void Test(Move m, const char* label){
     cout << label << ": " << (IsMoveValid(m) ? "valid" : "invalid") << endl;
 }
@@ -303,12 +310,17 @@ void ShowTurn(Color turn){
 }
 int main(){
 Setupboard();
-cout << IsSquareAttacked(7,4,Color::Black) << endl;  // expect 0 nobody attacks the king yet
+cout << "start: white " << IsKingInCheck(Color::White) << ", black " << IsKingInCheck(Color::Black) << endl;   // 0, 0
 
 MakeMove({6,4,4,0});   // white pawn out of the way
 MakeMove({0,0,3,4});   // black rook onto the file
-cout << IsSquareAttacked(7,4,Color::Black) << endl;  // expect 1 rook sees the king
+cout << "rook on file: white " << IsKingInCheck(Color::White) << endl;   // 1
 
-MakeMove({6,3,5,4});   // white pawn steps into the file as a blocker
-cout << IsSquareAttacked(7,4,Color::Black) << endl;  // expect 0 path blocked
+MakeMove({6,3,5,4});   // white d-pawn steps in as a blocker
+cout << "blocked: white " << IsKingInCheck(Color::White) << endl;   // 0
+
+Setupboard();
+MakeMove({1,4,4,7});   // black pawn out of the way
+MakeMove({7,0,4,4});   // white rook onto the file
+cout << "white rook on file: black " << IsKingInCheck(Color::Black) << ", white " << IsKingInCheck(Color::White) << endl;   // 1 0
 }
